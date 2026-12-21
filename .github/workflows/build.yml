@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,3 +46,14 @@ jobs:
         with:
           name: PhantomSentinelX-APK
           path: dist/*
+
+      - name: Publish GitHub Release with APK
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0-build${{ github.run_number }}"
+          gh release create "$TAG" dist/PhantomSentinelX-1.0.0-debug.apk dist/SHA256.txt \
+            --title "Phantom Sentinel X $TAG" \
+            --notes "Debug APK built by GitHub Actions. Install it on Android 10+ (allow install from this source). SHA-256 is in SHA256.txt." \
+            --target "$GITHUB_SHA"
