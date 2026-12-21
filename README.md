@@ -1,6 +1,6 @@
 # PHANTOM SENTINEL X (v1.0.0)
 
-Defensive Android security app. Developer: **PHANTOM TEAM** | Created by **Mrkrrishan** | Idea by **MrRaunak**
+Defensive Android security app. Developer: **PHANTOM TEAM** | Created by **MrKrrish** | Idea given by **MrRaunak** | Member of **Phantom Team**
 
 Kotlin + Jetpack Compose, Room, WorkManager, foreground service, VpnService. Pure black / red neon UI with animated radar and holographic shield.
 Min Android 10 (API 29), target API 34. No root needed.

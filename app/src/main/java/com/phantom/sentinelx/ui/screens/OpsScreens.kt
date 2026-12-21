@@ -249,7 +249,8 @@ fun SettingsScreen(vm: MainViewModel, actions: Actions, onBack: () -> Unit) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Mono("PHANTOM SENTINEL X  v1.0.0", Px.Red, 13)
                 Mono("Developer: PHANTOM TEAM", Px.Text, 11, Modifier.padding(top = 4.dp))
-                Mono("Created by Mrkrrishan | Idea by MrRaunak", Px.Text, 11)
+                Mono("Created by MrKrrish | Idea given by MrRaunak", Px.Text, 11)
+                Mono("Member of Phantom Team | Powered by Phantom Team", Px.Text, 11)
                 Text(
                     "Defensive only: detects, monitors, isolates and reports. No retaliation, no tracing of individuals, no fake statistics.",
                     color = Px.Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)

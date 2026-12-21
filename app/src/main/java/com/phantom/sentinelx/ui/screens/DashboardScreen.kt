@@ -142,7 +142,7 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
         }
         item {
             Text(
-                "PHANTOM TEAM  |  Created by Mrkrrishan  |  Idea by MrRaunak",
+                "Created by MrKrrish  |  Idea given by MrRaunak  |  Member of Phantom Team",
                 color = Px.Muted.copy(alpha = 0.7f), fontFamily = FontFamily.Monospace, fontSize = 9.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )

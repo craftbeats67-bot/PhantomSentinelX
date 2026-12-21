@@ -13,6 +13,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +26,7 @@ import com.phantom.sentinelx.data.FirewallMode
 import com.phantom.sentinelx.firewall.FirewallController
 import com.phantom.sentinelx.ui.screens.Actions
 import com.phantom.sentinelx.ui.screens.AppShell
+import com.phantom.sentinelx.ui.screens.SplashScreen
 import com.phantom.sentinelx.ui.theme.PhantomTheme
 import kotlinx.coroutines.launch
 
@@ -133,7 +138,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             PhantomTheme {
-                AppShell(vm, actions, openPhishing = false)
+                var splash by rememberSaveable { mutableStateOf(true) }
+                if (splash) SplashScreen { splash = false }
+                else AppShell(vm, actions, openPhishing = false)
             }
         }
     }
