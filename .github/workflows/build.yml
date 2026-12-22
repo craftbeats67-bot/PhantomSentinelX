@@ -34,7 +34,19 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace --console=plain assembleDebug 2>&1 | tee build.log
+
+      - name: Show compile errors in the summary
+        if: failure()
+        run: |
+          {
+            echo "## Build errors (lines starting with e:)"
+            echo '```'
+            grep -E "^e: |What went wrong|Execution failed|error:" -A2 build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rename APK
         run: |

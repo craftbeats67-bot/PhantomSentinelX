@@ -1,6 +1,7 @@
 package com.phantom.sentinelx.ui.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,6 +85,7 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
         item { SectionTitle("RETINA SCANNER") }
         item {
             val scanning = busy.startsWith("Scan")
+            Column {
             RetinaScanner(scanning = scanning, onScan = { vm.scanNow() })
             if (scanning) LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = Px.Red, trackColor = Px.RedDeep.copy(alpha = 0.35f)
@@ -93,6 +95,7 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
                 color = if (scanning) Px.Red else Px.Muted, fontFamily = FontFamily.Monospace, fontSize = 10.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             )
+            }
         }
         item {
             if (d.serviceRunning) NeonButton("STOP PROTECTION", { actions.stopProtection() }, Modifier.fillMaxWidth(), color = Px.Muted)
