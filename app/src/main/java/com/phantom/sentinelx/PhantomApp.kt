@@ -16,6 +16,7 @@ class PhantomApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ServiceLocator.init(this)
+        com.phantom.sentinelx.sound.SoundEngine.init(this)
         Notifier.ensureChannels(this)
         scheduleWorkers()
     }

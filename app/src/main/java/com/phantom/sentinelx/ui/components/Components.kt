@@ -21,12 +21,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.remember
+import com.phantom.sentinelx.sound.Sfx
+import com.phantom.sentinelx.sound.SoundEngine
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,12 +74,26 @@ fun GlassCard(
     val shape = RoundedCornerShape(16.dp)
     var m = modifier
         .clip(shape)
+        .background(Color(0xCC050104), shape)
         .background(
-            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0.025f))),
+            Brush.verticalGradient(listOf(border.copy(alpha = 0.14f), Color.White.copy(alpha = 0.02f))),
             shape
         )
         .border(1.dp, Brush.linearGradient(listOf(border.copy(alpha = 0.7f), Px.Purple.copy(alpha = 0.25f))), shape)
-    if (onClick != null) m = m.clickable { onClick() }
+        .drawWithContent {
+            drawContent()
+            // sci-fi corner brackets
+            val l = 14.dp.toPx()
+            val sw = 2.dp.toPx()
+            val c = border.copy(alpha = 0.95f)
+            val w = size.width
+            val h = size.height
+            drawLine(c, Offset(0f, 0f), Offset(l, 0f), sw)
+            drawLine(c, Offset(0f, 0f), Offset(0f, l), sw)
+            drawLine(c, Offset(w, h), Offset(w - l, h), sw)
+            drawLine(c, Offset(w, h), Offset(w, h - l), sw)
+        }
+    if (onClick != null) m = m.clickable { SoundEngine.play(Sfx.CLICK); onClick() }
     Column(m.padding(14.dp), content = content)
 }
 
@@ -82,21 +104,40 @@ fun NeonButton(
     modifier: Modifier = Modifier,
     color: Color = Px.Red,
     filled: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    sound: Sfx? = Sfx.CLICK
 ) {
     val shape = RoundedCornerShape(12.dp)
+    val active = enabled && !loading
     val a = if (enabled) 1f else 0.35f
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.95f else 1f, tween(90), label = "press")
+    val glow by animateFloatAsState(if (pressed) 22f else if (enabled) 8f else 0f, tween(120), label = "glow")
+    val dots = rememberInfiniteTransition(label = "load")
+    val ph by dots.animateFloat(0f, 3f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dots")
     Box(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .shadow(glow.dp, shape, clip = false, ambientColor = color, spotColor = color)
             .clip(shape)
-            .background(if (filled) color.copy(alpha = 0.85f * a) else color.copy(alpha = 0.10f * a), shape)
+            .background(Color(0xE6050104), shape)
+            .background(
+                if (filled) color.copy(alpha = (if (pressed) 1f else 0.85f) * a)
+                else color.copy(alpha = (if (pressed) 0.28f else 0.10f) * a), shape
+            )
             .border(1.dp, color.copy(alpha = a), shape)
-            .clickable(enabled = enabled) { onClick() }
+            .clickable(interactionSource = src, indication = null, enabled = active) {
+                if (sound != null) SoundEngine.play(sound)
+                onClick()
+            }
             .padding(horizontal = 16.dp, vertical = 11.dp),
         contentAlignment = Alignment.Center
     ) {
+        val label = if (loading) text + ".".repeat(1 + ph.toInt().coerceIn(0, 2)) else text
         Text(
-            text, color = if (filled) Color.White else color.copy(alpha = a),
+            label, color = if (filled) Color.White else color.copy(alpha = a),
             fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp
         )
     }
@@ -252,5 +293,21 @@ fun HoloShield(modifier: Modifier = Modifier, color: Color = Px.Red, alert: Bool
             drawLine(Color.White, Offset(w * 0.32f, h * 0.50f), Offset(w * 0.45f, h * 0.64f), s, StrokeCap.Round)
             drawLine(Color.White, Offset(w * 0.45f, h * 0.64f), Offset(w * 0.69f, h * 0.36f), s, StrokeCap.Round)
         }
+    }
+}
+
+/** Dashboard module card: title, one-line description of what it really does, and an ENTER hint. */
+@Composable
+fun ModuleTile(title: String, sub: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GlassCard(modifier, border = color, onClick = onClick) {
+        Text(
+            title, color = Px.Silver, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+            fontSize = 12.sp, letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        Text(sub, color = Px.Muted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+        Text(
+            "\u00BB ENTER", color = color, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+            fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp)
+        )
     }
 }

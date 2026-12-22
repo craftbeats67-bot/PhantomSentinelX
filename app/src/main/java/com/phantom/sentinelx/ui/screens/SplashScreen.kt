@@ -59,8 +59,12 @@ fun SplashScreen(onDone: () -> Unit) {
     DisposableEffect(Unit) {
         var mp: MediaPlayer? = null
         try {
-            mp = MediaPlayer.create(ctx, R.raw.phantom_intro)
-            mp?.start()
+            if (com.phantom.sentinelx.sound.SoundEngine.enabled(com.phantom.sentinelx.sound.SoundModule.SYSTEM)) {
+                mp = MediaPlayer.create(ctx, R.raw.phantom_intro)
+                val v = com.phantom.sentinelx.sound.SoundEngine.volume
+                mp?.setVolume(v, v)
+                mp?.start()
+            }
         } catch (e: Exception) {
             // no sound available: the animation still plays
         }
@@ -160,6 +164,16 @@ fun SplashScreen(onDone: () -> Unit) {
                         scaleY = s
                     }
             )
+        }
+
+        // 2.0 title block
+        Column(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 84.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Credit(typed("PHANTOM SENTINEL X 2.0", seg(t, 4300f, 4900f), true), Px.Silver, 1f)
+            Credit(typed("NEURAL CYBER DEFENSE SYSTEM", seg(t, 4700f, 5300f), true), Px.Red, 1f)
+            Credit(typed("SEE BEYOND THE THREAT. DEFEND THE DIGITAL WORLD.", seg(t, 5100f, 5800f), true), Px.Muted, 1f)
         }
 
         // credits

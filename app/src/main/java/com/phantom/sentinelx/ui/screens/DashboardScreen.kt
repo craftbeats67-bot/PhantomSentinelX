@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,9 +25,10 @@ import com.phantom.sentinelx.data.Severity
 import com.phantom.sentinelx.ui.components.Blip
 import com.phantom.sentinelx.ui.components.EventRow
 import com.phantom.sentinelx.ui.components.GlassCard
-import com.phantom.sentinelx.ui.components.HoloShield
+import com.phantom.sentinelx.ui.components.ModuleTile
+import com.phantom.sentinelx.ui.components.RetinaScanner
 import com.phantom.sentinelx.ui.components.NeonButton
-import com.phantom.sentinelx.ui.components.RadarView
+import com.phantom.sentinelx.ui.gl.GlHero
 import com.phantom.sentinelx.ui.components.SectionTitle
 import com.phantom.sentinelx.ui.components.StatTile
 import com.phantom.sentinelx.ui.theme.Px
@@ -44,11 +46,20 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
     }
     val blips = events.filter { it.severity >= Severity.LOW }.take(14).map { Blip(it.id.toInt(), it.severity) }
 
-    Page("PHANTOM SENTINEL X", null) {
+    Page("PHANTOM SENTINEL X 2.0", null) {
+        item {
+            Text(
+                "NEURAL CYBER DEFENSE SYSTEM", color = Px.Silver, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+                fontSize = 11.sp, letterSpacing = 3.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                "SEE BEYOND THE THREAT. DEFEND THE DIGITAL WORLD.", color = Px.Red, fontFamily = FontFamily.Monospace,
+                fontSize = 9.sp, letterSpacing = 1.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+            )
+        }
         item {
             Box(Modifier.fillMaxWidth().height(290.dp), contentAlignment = Alignment.Center) {
-                RadarView(blips, Modifier.fillMaxSize().padding(4.dp), active = d.serviceRunning)
-                HoloShield(Modifier.size(118.dp), color = Px.Red, alert = d.level != "PROTECTED")
+                GlHero(blips, active = d.serviceRunning, alert = d.level != "PROTECTED", modifier = Modifier.fillMaxSize())
             }
         }
         item {
@@ -68,6 +79,19 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
             Text(
                 "Radar blips are real logged events; none shown = none logged.",
                 color = Px.Muted.copy(alpha = 0.6f), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+            )
+        }
+        item { SectionTitle("RETINA SCANNER") }
+        item {
+            val scanning = busy.startsWith("Scan")
+            RetinaScanner(scanning = scanning, onScan = { vm.scanNow() })
+            if (scanning) LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = Px.Red, trackColor = Px.RedDeep.copy(alpha = 0.35f)
+            )
+            Text(
+                if (scanning) "SCANNING DEVICE AND APPS..." else "TOUCH THE EYE TO RUN A REAL SCAN  |  last scan: ${Fmt.ago(d.lastScan)}",
+                color = if (scanning) Px.Red else Px.Muted, fontFamily = FontFamily.Monospace, fontSize = 10.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             )
         }
         item {
@@ -121,28 +145,40 @@ fun DashboardScreen(vm: MainViewModel, actions: Actions, go: (Screen) -> Unit) {
             }
         }
         items(events.take(6), key = { it.id }) { EventRow(it) }
-        item { SectionTitle("MODULES") }
+        item { SectionTitle("SECURITY MODULES") }
         item {
             TileRow {
-                NeonButton("SANDBOX", { go(Screen.SANDBOX) }, Modifier.weight(1f))
-                NeonButton("PHISHING", { go(Screen.PHISHING) }, Modifier.weight(1f))
+                ModuleTile("PHANTOM AI CORE", "On-device rule correlation of your real logs", Px.Red, Modifier.weight(1f)) { go(Screen.ANALYZER) }
+                ModuleTile("MALWARE LAB", "Static APK / file analysis, hashes, DEX scan", Px.Red, Modifier.weight(1f)) { go(Screen.SANDBOX) }
             }
         }
         item {
             TileRow {
-                NeonButton("AI ANALYZER", { go(Screen.ANALYZER) }, Modifier.weight(1f))
-                NeonButton("FORENSICS", { go(Screen.FORENSICS) }, Modifier.weight(1f))
+                ModuleTile("AEGIS FIREWALL", "DNS shield, app block, lockdown (VPN based)", Px.Red, Modifier.weight(1f)) { go(Screen.FIREWALL) }
+                ModuleTile("NETWORK RADAR", "IP intelligence and live connections", Px.Red, Modifier.weight(1f)) { go(Screen.INTEL) }
             }
         }
         item {
             TileRow {
-                NeonButton("EMERGENCY", { go(Screen.EMERGENCY) }, Modifier.weight(1f), filled = true)
-                NeonButton("SETTINGS", { go(Screen.SETTINGS) }, Modifier.weight(1f))
+                ModuleTile("PHISHING GUARD", "Link analysis against live threat feeds", Px.Red, Modifier.weight(1f)) { go(Screen.PHISHING) }
+                ModuleTile("VULNERABILITY WATCH", "Device settings and risky app permissions", Px.Red, Modifier.weight(1f)) { go(Screen.WATCH) }
+            }
+        }
+        item {
+            TileRow {
+                ModuleTile("DIGITAL FORENSICS", "Encrypted event log, TXT / JSON / PDF export", Px.Red, Modifier.weight(1f)) { go(Screen.FORENSICS) }
+                ModuleTile("EMERGENCY DEFENSE", "Lockdown and incident response", Px.Amber, Modifier.weight(1f)) { go(Screen.EMERGENCY) }
+            }
+        }
+        item {
+            TileRow {
+                ModuleTile("TERMINAL", "Command console for every module", Px.Silver, Modifier.weight(1f)) { go(Screen.TERMINAL) }
+                ModuleTile("SETTINGS & SOUND", "Scan interval, retention, sound engine", Px.Silver, Modifier.weight(1f)) { go(Screen.SETTINGS) }
             }
         }
         item {
             Text(
-                "Created by MrKrrish  |  Idea given by MrRaunak  |  Member of Phantom Team",
+                "Created by MrKrrish  |  Idea given by MrRaunak  |  Member of Phantom Team  |  POWERED BY PHANTOM TEAM",
                 color = Px.Muted.copy(alpha = 0.7f), fontFamily = FontFamily.Monospace, fontSize = 9.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )

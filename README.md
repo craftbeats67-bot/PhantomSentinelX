@@ -1,4 +1,4 @@
-# PHANTOM SENTINEL X (v1.0.0)
+# PHANTOM SENTINEL X 2.0 (v2.0.0)
 
 Defensive Android security app. Developer: **PHANTOM TEAM** | Created by **MrKrrish** | Idea given by **MrRaunak** | Member of **Phantom Team**
 
@@ -19,7 +19,7 @@ Expect that the first build may show a few compile errors. Send the error log ba
 
 1. Create a GitHub repository and upload this whole folder (keep `.github/workflows/build.yml`).
 2. Open the **Actions** tab, run **Build APK** (it also runs on every push).
-3. When it finishes, download the artifact **PhantomSentinelX-APK** (`PhantomSentinelX-1.0.0-debug.apk` + `SHA256.txt`).
+3. When it finishes, download the artifact **PhantomSentinelX-APK** (`PhantomSentinelX-2.0.0-debug.apk` + `SHA256.txt`).
 4. Copy to the phone, allow "Install unknown apps" for your file manager, install.
 
 ## Build locally (Android Studio)
@@ -62,3 +62,26 @@ Export JSON in Digital Forensics, copy to a PC:
 ## Ethics
 
 Detect, monitor, isolate, report. No retaliation, no hacking back, no tracing individuals. Use the IP data only to report to your ISP / cybercrime.gov.in (India) / 1930.
+
+## Visual engine (OpenGL ES 2.0)
+
+The UI uses a GPU-rendered red sci-fi look. This is **design only**; it changes no app logic.
+
+- **Backdrop** (`ui/gl/BackdropScene`): full-screen fragment shader (hex grid, scan beam, drifting embers, vignette) behind every screen. Half-resolution, 30 fps, paused when the app is in the background.
+- **Hero** (`ui/gl/HeroScene`): radar shader plus a rotating 3D holographic shield and orbiting particles. Radar blips are drawn only from real logged events (none are invented).
+- **Fallback:** if OpenGL ES fails to start, the app switches to the earlier Canvas radar/shield and a static dark-red gradient.
+- Shaders were checked for compile/link and appearance in a WebGL harness. The Android GL code itself has **not** been run on a device in the authoring sandbox; verify on your phone.
+
+## 2.0 additions
+
+- **Sound engine** (`sound/SoundEngine.kt`): 15 original synthesized effects (no samples, no third-party audio; regenerate with `python3 tools/gen_sounds.py`). Every button, navigation, module screen, scan start/finish, analyzer run, feed download, firewall start, threat alert (only when the real count of high-severity events grows), protection stop (shutdown) and the startup intro has a sound. Master mute, volume slider and a switch per sound group are in **Settings > Sound engine**. Only one effect plays at a time and urgent ones are never cut off by clicks.
+- **Retina Scanner** (dashboard): a touch-responsive eye whose pupil follows your finger. Tapping it runs the **real** device/app scan; the beam shows only while a scan runs and no scores are invented.
+- **Neural graph** (AI Core): a diagram of the on-device rule engine; pulses animate only while the analyzer is really running.
+- **Buttons:** press animation, neon glow, optional loading state, click sound. Toasts play a success or error sound.
+- **Module cards** use the 2.0 names (Phantom AI Core, Malware Lab, Aegis Firewall, Network Radar, Phishing Guard, Vulnerability Watch, Digital Forensics).
+- Folders `ai_engine/` (Python offline analyzer), `assets/`, `database/` added.
+
+### Not included (on purpose)
+- **Rust + JNI engine, Rive and Media3:** not added. They could not be built or tested in the authoring environment and would risk the working build. The security engine stays in Kotlin; sounds use SoundPool (better for short effects). The design mock-up's numbers (e.g. "Global Threats 12,846", "Blocked 3,729", fixed CPU/RAM values, a percentage that counts to 87%) are **not** reproduced because they would be fabricated; the app only shows real values.
+- Voice assistant, System Cleaner, App Lock, Safe Browser, Privacy Guard from the mock-up are not implemented.
+- Nothing here was run on a device in the authoring environment.

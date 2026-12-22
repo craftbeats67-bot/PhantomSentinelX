@@ -21,6 +21,8 @@ object Px {
     val Cyan = Color(0xFF00E5FF)
     val Ok = Color(0xFF00E676)
     val Amber = Color(0xFFFFB300)
+    val Silver = Color(0xFFD7DBE0)
+    val SilverDark = Color(0xFF7C838C)
     val Text = Color(0xFFF3E9EC)
     val Muted = Color(0xFF9C8B92)
 }

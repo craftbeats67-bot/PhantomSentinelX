@@ -1,5 +1,7 @@
 package com.phantom.sentinelx
 
+import com.phantom.sentinelx.sound.SoundEngine as Snd
+import com.phantom.sentinelx.sound.Sfx
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -97,16 +99,18 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         val actions = Actions(
-            startProtection = { startProtection() },
+            startProtection = { Snd.play(Sfx.DASHBOARD); startProtection() },
             stopProtection = {
+                Snd.play(Sfx.SHUTDOWN)
                 SentinelService.stop(this)
                 lifecycleScope.launch {
                     kotlinx.coroutines.delay(800)
                     vm.refresh()
                 }
             },
-            startFirewall = { startFirewall(it) },
+            startFirewall = { Snd.play(Sfx.FIREWALL); startFirewall(it) },
             stopFirewall = {
+                Snd.play(Sfx.TOGGLE)
                 FirewallController.stop(this)
                 vm.refresh()
             },
@@ -132,7 +136,12 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.toast.collect { toast(it) }
+                vm.toast.collect {
+                    toast(it)
+                    val l = it.lowercase()
+                    val bad = listOf("fail", "could not", "refused", "required", "without", "denied", "error", "cannot", "invalid")
+                    Snd.play(if (bad.any { w -> l.contains(w) }) Sfx.ERROR else Sfx.SUCCESS)
+                }
             }
         }
 

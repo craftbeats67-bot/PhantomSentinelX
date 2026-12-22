@@ -10,7 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import com.phantom.sentinelx.sound.Sfx
+import com.phantom.sentinelx.sound.SoundEngine
+import com.phantom.sentinelx.sound.SoundModule
+import com.phantom.sentinelx.ui.components.NeuralGraph
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +48,7 @@ fun AnalyzerScreen(vm: MainViewModel, onBack: () -> Unit) {
     val rep by vm.report.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     Page("AI THREAT ANALYZER", onBack) {
+        item { NeuralGraph(running = busy.startsWith("Correlat")) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(
@@ -200,6 +207,49 @@ fun SettingsScreen(vm: MainViewModel, actions: Actions, onBack: () -> Unit) {
     var vt by remember { mutableStateOf(s.virusTotalKey) }
     var abuse by remember { mutableStateOf(s.abuseIpDbKey) }
     Page("SETTINGS", onBack) {
+        item { SectionTitle("SOUND ENGINE") }
+        item {
+            val rev = SoundEngine.revision   // recompose when a module switch changes
+            GlassCard(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sound effects (master)", color = Px.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    PhantomSwitch(!SoundEngine.muted) { SoundEngine.setMuted(!it) }
+                }
+                Text("Volume  ${(SoundEngine.volume * 100).toInt()}%", color = Px.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                Slider(
+                    value = SoundEngine.volume, onValueChange = { SoundEngine.setVolume(it) },
+                    onValueChangeFinished = { SoundEngine.play(Sfx.CLICK) },
+                    colors = SliderDefaults.colors(thumbColor = Px.Red, activeTrackColor = Px.Red, inactiveTrackColor = Px.RedDeep.copy(alpha = 0.4f))
+                )
+                Text("One effect plays at a time; urgent alerts are never cut off by clicks.", color = Px.Muted, fontSize = 10.sp)
+            }
+        }
+        for (m in SoundModule.values()) {
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(m.label, color = Px.Text, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        NeonButton("TEST", {
+                            SoundEngine.play(
+                                when (m) {
+                                    SoundModule.UI -> Sfx.CLICK
+                                    SoundModule.DASHBOARD -> Sfx.DASHBOARD
+                                    SoundModule.SCANNER -> Sfx.SCAN
+                                    SoundModule.MALWARE -> Sfx.MALWARE
+                                    SoundModule.FIREWALL -> Sfx.FIREWALL
+                                    SoundModule.RADAR -> Sfx.RADAR
+                                    SoundModule.AI -> Sfx.AI
+                                    SoundModule.ALERTS -> Sfx.ALERT
+                                    SoundModule.SETTINGS -> Sfx.SETTINGS
+                                    SoundModule.SYSTEM -> Sfx.SHUTDOWN
+                                }
+                            )
+                        }, Modifier.padding(end = 8.dp), color = Px.Silver, sound = null)
+                        PhantomSwitch(SoundEngine.isModuleOn(m)) { SoundEngine.setModule(m, it) }
+                    }
+                }
+            }
+        }
         item { SectionTitle("BACKGROUND SCAN INTERVAL") }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -266,7 +316,7 @@ fun TerminalScreen(vm: MainViewModel) {
     var input by remember { mutableStateOf("") }
     val state = rememberLazyListState()
     LaunchedEffect(lines.size) { if (lines.isNotEmpty()) state.animateScrollToItem(lines.size - 1) }
-    Column(Modifier.fillMaxSize().background(Px.Black).padding(12.dp)) {
+    Column(Modifier.fillMaxSize().background(Px.Black.copy(alpha = 0.55f)).padding(12.dp)) {
         Text("PHANTOM TERMINAL", color = Px.Red, fontFamily = FontFamily.Monospace, fontSize = 16.sp)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), state = state) {
             items(lines.size) { i ->

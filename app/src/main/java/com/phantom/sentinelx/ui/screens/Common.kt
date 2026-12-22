@@ -61,7 +61,7 @@ enum class Screen(val title: String) {
 @Composable
 fun Page(title: String, onBack: (() -> Unit)?, content: LazyListScope.() -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().background(Px.Black).padding(horizontal = 14.dp),
+        Modifier.fillMaxSize().padding(horizontal = 14.dp),
         contentPadding = PaddingValues(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -70,7 +70,7 @@ fun Page(title: String, onBack: (() -> Unit)?, content: LazyListScope.() -> Unit
                 if (onBack != null) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Px.Red,
-                        modifier = Modifier.size(28.dp).clickable { onBack() }
+                        modifier = Modifier.size(28.dp).clickable { com.phantom.sentinelx.sound.SoundEngine.play(com.phantom.sentinelx.sound.Sfx.NAV); onBack() }
                     )
                     Text("  ", fontSize = 8.sp)
                 }
@@ -113,7 +113,7 @@ fun PhantomField(
 @Composable
 fun PhantomSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     Switch(
-        checked = checked, onCheckedChange = onChange,
+        checked = checked, onCheckedChange = { com.phantom.sentinelx.sound.SoundEngine.play(com.phantom.sentinelx.sound.Sfx.TOGGLE); onChange(it) },
         colors = SwitchDefaults.colors(
             checkedThumbColor = Px.Text, checkedTrackColor = Px.Red,
             uncheckedThumbColor = Px.Muted, uncheckedTrackColor = Px.Panel
