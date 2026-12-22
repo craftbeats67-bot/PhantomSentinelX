@@ -213,11 +213,11 @@ fun SettingsScreen(vm: MainViewModel, actions: Actions, onBack: () -> Unit) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Sound effects (master)", color = Px.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    PhantomSwitch(!SoundEngine.muted) { SoundEngine.setMuted(!it) }
+                    PhantomSwitch(!SoundEngine.muted) { SoundEngine.applyMuted(!it) }
                 }
                 Text("Volume  ${(SoundEngine.volume * 100).toInt()}%", color = Px.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
                 Slider(
-                    value = SoundEngine.volume, onValueChange = { SoundEngine.setVolume(it) },
+                    value = SoundEngine.volume, onValueChange = { SoundEngine.applyVolume(it) },
                     onValueChangeFinished = { SoundEngine.play(Sfx.CLICK) },
                     colors = SliderDefaults.colors(thumbColor = Px.Red, activeTrackColor = Px.Red, inactiveTrackColor = Px.RedDeep.copy(alpha = 0.4f))
                 )

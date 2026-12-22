@@ -89,8 +89,8 @@ object SoundEngine {
         }
     }
 
-    fun setMuted(v: Boolean) { muted = v; sp?.edit()?.putBoolean("muted", v)?.apply(); if (v) stopNow() }
-    fun setVolume(v: Float) { volume = v.coerceIn(0f, 1f); sp?.edit()?.putFloat("volume", volume)?.apply() }
+    fun applyMuted(v: Boolean) { muted = v; sp?.edit()?.putBoolean("muted", v)?.apply(); if (v) stopNow() }
+    fun applyVolume(v: Float) { volume = v.coerceIn(0f, 1f); sp?.edit()?.putFloat("volume", volume)?.apply() }
     fun isModuleOn(m: SoundModule) = moduleOn[m] ?: true
     fun setModule(m: SoundModule, on: Boolean) {
         moduleOn[m] = on
