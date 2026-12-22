@@ -75,7 +75,7 @@ fun RetinaScanner(scanning: Boolean, onScan: () -> Unit, modifier: Modifier = Mo
             val red = Px.Red
             // atmosphere
             drawCircle(
-                Brush.radialGradient(listOf(red.copy(alpha = 0.30f), Color.Transparent), c, R * 1.25f),
+                Brush.radialGradient(listOf(red.copy(alpha = 0.26f), Px.BlueDeep.copy(alpha = 0.18f), Color.Transparent), c, R * 1.25f),
                 radius = R * 1.25f, center = c
             )
             // rotating dashed HUD rings
@@ -91,7 +91,7 @@ fun RetinaScanner(scanning: Boolean, onScan: () -> Unit, modifier: Modifier = Mo
                 val r2 = R * 0.84f
                 for (i in 0 until 8) {
                     drawArc(
-                        Px.Silver.copy(alpha = 0.55f), i * 45f, 28f, false,
+                        Px.Blue.copy(alpha = 0.85f), i * 45f, 28f, false,
                         topLeft = Offset(c.x - r2, c.y - r2), size = Size(r2 * 2, r2 * 2), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
@@ -124,7 +124,7 @@ fun RetinaScanner(scanning: Boolean, onScan: () -> Unit, modifier: Modifier = Mo
             drawCircle(red.copy(alpha = 0.9f), radius = pr, center = pc, style = Stroke(2.dp.toPx()))
             drawCircle(Color.White.copy(alpha = 0.85f), radius = pr * 0.16f, center = Offset(pc.x - pr * 0.35f, pc.y - pr * 0.35f))
             // crosshair through the pupil
-            val ch = red.copy(alpha = 0.55f)
+            val ch = Px.Blue.copy(alpha = 0.6f)
             drawLine(ch, Offset(c.x - R, pc.y), Offset(c.x + R, pc.y), 1.dp.toPx())
             drawLine(ch, Offset(pc.x, c.y - R), Offset(pc.x, c.y + R), 1.dp.toPx())
             // scan beam (only while a real scan is running)
@@ -132,12 +132,12 @@ fun RetinaScanner(scanning: Boolean, onScan: () -> Unit, modifier: Modifier = Mo
                 val y = c.y + beam * ir
                 drawRect(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, red.copy(alpha = 0.55f), Color.Transparent),
+                        listOf(Color.Transparent, Px.Blue.copy(alpha = 0.6f), Color.Transparent),
                         startY = y - 26.dp.toPx(), endY = y + 26.dp.toPx()
                     ),
                     topLeft = Offset(c.x - R, y - 26.dp.toPx()), size = Size(R * 2, 52.dp.toPx())
                 )
-                drawLine(Color.White.copy(alpha = 0.9f), Offset(c.x - ir, y), Offset(c.x + ir, y), 2.dp.toPx())
+                drawLine(Px.BlueGlow, Offset(c.x - ir, y), Offset(c.x + ir, y), 2.dp.toPx())
             }
         }
     }

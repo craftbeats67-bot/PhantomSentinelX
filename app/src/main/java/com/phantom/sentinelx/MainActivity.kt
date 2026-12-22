@@ -147,9 +147,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             PhantomTheme {
-                var splash by rememberSaveable { mutableStateOf(true) }
-                if (splash) SplashScreen { splash = false }
-                else AppShell(vm, actions, openPhishing = false)
+                com.phantom.sentinelx.ui.components.ElectricTouch {
+                    var splash by rememberSaveable { mutableStateOf(true) }
+                    if (splash) SplashScreen { splash = false }
+                    else AppShell(vm, actions, openPhishing = false)
+                }
             }
         }
     }

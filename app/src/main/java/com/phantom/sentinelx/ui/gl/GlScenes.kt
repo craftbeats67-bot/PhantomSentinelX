@@ -90,11 +90,11 @@ class HeroScene : GlScene {
         }
         ring(1f, 0.12f, 1f, 0f)
         ring(1f, -0.12f, 0.55f, 0f)
-        ring(0.76f, 0.12f, 0.75f, 0f)
-        ring(0.52f, 0.12f, 0.42f, 0.02f)
+        ring(0.76f, 0.12f, -0.75f, 0f)      // negative alpha = blue tint in the shader
+        ring(0.52f, 0.12f, -0.50f, 0.02f)
         for (i in 0 until n step 3) {
             seg(o[i * 2], o[i * 2 + 1], 0.12f, 0.55f, o[i * 2], o[i * 2 + 1], -0.12f, 0.55f)
-            seg(o[i * 2] * 0.52f, o[i * 2 + 1] * 0.52f + 0.02f, 0.12f, 0.3f, o[i * 2], o[i * 2 + 1], 0.12f, 0.3f)
+            seg(o[i * 2] * 0.52f, o[i * 2 + 1] * 0.52f + 0.02f, 0.12f, -0.3f, o[i * 2], o[i * 2 + 1], 0.12f, -0.3f)
         }
         lineCount = lines.size / 4
         lineVbo = GlUtil.buffer(lines.toFloatArray())
@@ -171,6 +171,7 @@ class HeroScene : GlScene {
         GLES20.glUniform1f(u(mesh, "uBreath"), breath)
         if (alertNow) GLES20.glUniform3f(u(mesh, "uColor"), 1f, 0.30f, 0.35f)
         else GLES20.glUniform3f(u(mesh, "uColor"), 1f, 0.09f, 0.22f)
+        GLES20.glUniform3f(u(mesh, "uBlue"), 0.10f, 0.58f, 1.0f)
         val am = GLES20.glGetAttribLocation(mesh, "aPos")
         GLES20.glEnableVertexAttribArray(am)
         val gain = u(mesh, "uGain")
@@ -203,6 +204,7 @@ class HeroScene : GlScene {
         GLES20.glUniform2f(u(part, "uFit"), fitX, fitY)
         GLES20.glUniform1f(u(part, "uBreath"), 1f)
         GLES20.glUniform3f(u(part, "uColor"), 1f, 0.35f, 0.45f)
+        GLES20.glUniform3f(u(part, "uBlue"), 0.35f, 0.75f, 1.0f)
         GLES20.glDrawArrays(GLES20.GL_POINTS, 0, PARTICLES)
         GLES20.glDisableVertexAttribArray(ap)
     }

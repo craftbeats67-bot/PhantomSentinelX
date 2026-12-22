@@ -85,3 +85,7 @@ The UI uses a GPU-rendered red sci-fi look. This is **design only**; it changes 
 - **Rust + JNI engine, Rive and Media3:** not added. They could not be built or tested in the authoring environment and would risk the working build. The security engine stays in Kotlin; sounds use SoundPool (better for short effects). The design mock-up's numbers (e.g. "Global Threats 12,846", "Blocked 3,729", fixed CPU/RAM values, a percentage that counts to 87%) are **not** reproduced because they would be fabricated; the app only shows real values.
 - Voice assistant, System Cleaner, App Lock, Safe Browser, Privacy Guard from the mock-up are not implemented.
 - Nothing here was run on a device in the authoring environment.
+
+### Electric look and touch effect (design + sound only)
+- Blue + crimson lighting: GPU backdrop and radar now mix electric blue with red, flashing lightning arcs cross the background, and a crackling electric ring surrounds the 3D shield.
+- **Every touch anywhere** shows a blue/red lightning burst with a synthesized zap sound (two variants, `snd_zap1/2`). Touches are only observed, never consumed, so buttons behave exactly as before. It can be switched off in **Settings > Sound engine > Electric touch effect**; drawing stops completely when no burst is alive.

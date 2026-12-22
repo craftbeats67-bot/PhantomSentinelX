@@ -215,6 +215,10 @@ fun SettingsScreen(vm: MainViewModel, actions: Actions, onBack: () -> Unit) {
                     Text("Sound effects (master)", color = Px.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                     PhantomSwitch(!SoundEngine.muted) { SoundEngine.applyMuted(!it) }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    Text("Electric touch effect (blue/red lightning)", color = Px.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    PhantomSwitch(SoundEngine.touchFx) { SoundEngine.applyTouchFx(it) }
+                }
                 Text("Volume  ${(SoundEngine.volume * 100).toInt()}%", color = Px.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
                 Slider(
                     value = SoundEngine.volume, onValueChange = { SoundEngine.applyVolume(it) },

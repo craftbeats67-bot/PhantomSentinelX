@@ -79,7 +79,7 @@ fun GlassCard(
             Brush.verticalGradient(listOf(border.copy(alpha = 0.14f), Color.White.copy(alpha = 0.02f))),
             shape
         )
-        .border(1.dp, Brush.linearGradient(listOf(border.copy(alpha = 0.7f), Px.Purple.copy(alpha = 0.25f))), shape)
+        .border(1.dp, Brush.linearGradient(listOf(border.copy(alpha = 0.75f), Px.Blue.copy(alpha = 0.55f))), shape)
         .drawWithContent {
             drawContent()
             // sci-fi corner brackets
@@ -90,10 +90,11 @@ fun GlassCard(
             val h = size.height
             drawLine(c, Offset(0f, 0f), Offset(l, 0f), sw)
             drawLine(c, Offset(0f, 0f), Offset(0f, l), sw)
-            drawLine(c, Offset(w, h), Offset(w - l, h), sw)
-            drawLine(c, Offset(w, h), Offset(w, h - l), sw)
+            val cb = Px.Blue.copy(alpha = 0.95f)
+            drawLine(cb, Offset(w, h), Offset(w - l, h), sw)
+            drawLine(cb, Offset(w, h), Offset(w, h - l), sw)
         }
-    if (onClick != null) m = m.clickable { SoundEngine.play(Sfx.CLICK); onClick() }
+    if (onClick != null) m = m.clickable { onClick() }
     Column(m.padding(14.dp), content = content)
 }
 
@@ -120,16 +121,16 @@ fun NeonButton(
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(glow.dp, shape, clip = false, ambientColor = color, spotColor = color)
+            .shadow(glow.dp, shape, clip = false, ambientColor = if (pressed) Px.Blue else color, spotColor = if (pressed) Px.Blue else color)
             .clip(shape)
             .background(Color(0xE6050104), shape)
             .background(
                 if (filled) color.copy(alpha = (if (pressed) 1f else 0.85f) * a)
                 else color.copy(alpha = (if (pressed) 0.28f else 0.10f) * a), shape
             )
-            .border(1.dp, color.copy(alpha = a), shape)
+            .border(1.dp, (if (pressed) Px.Blue else color).copy(alpha = a), shape)
             .clickable(interactionSource = src, indication = null, enabled = active) {
-                if (sound != null) SoundEngine.play(sound)
+                if (sound != null && sound != Sfx.CLICK) SoundEngine.play(sound)
                 onClick()
             }
             .padding(horizontal = 16.dp, vertical = 11.dp),

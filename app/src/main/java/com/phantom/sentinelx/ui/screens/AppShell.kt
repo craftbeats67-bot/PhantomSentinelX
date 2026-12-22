@@ -122,7 +122,7 @@ fun AppShell(vm: MainViewModel, actions: Actions, openPhishing: Boolean) {
                             label = { Text(n.label, fontSize = 10.sp) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Color.White, selectedTextColor = Px.Red,
-                                indicatorColor = Px.RedDeep, unselectedIconColor = Px.Muted, unselectedTextColor = Px.Muted
+                                indicatorColor = Px.BlueDeep, unselectedIconColor = Px.Muted, unselectedTextColor = Px.Muted
                             )
                         )
                     }

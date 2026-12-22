@@ -35,6 +35,15 @@ def save(name, x, gain=0.8):
         with wave.open(f'{d}/{name}.wav', 'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
+def zap(seed, f_hi, spark_f):
+    d = 0.34; t = T(d); r = np.random.default_rng(seed)
+    crackle = lp(r.standard_normal(t.size) * (r.random(t.size) > 0.80) * np.exp(-8 * t), 2) * 3.0
+    sw = sine(np.linspace(f_hi, 240, t.size), t) * np.exp(-7 * t)
+    buzz = saw(np.linspace(f_hi * 0.45, 110, t.size), t) * np.exp(-11 * t) * 0.35
+    spark = ping(spark_f, .2, 20, (1, 1.5), (1, .5)) + at(ping(spark_f * 1.5, .12, 30), 0.05, .2) * 0.6
+    thump = sine(95, t) * np.exp(-28 * t) * 0.6
+    return mix(crackle * 0.9, sw * 0.75, buzz, at(spark, 0, d) * 0.8, thump)
+
 # --- UI ---
 save('snd_click', ping(1800, .07, 40, (1, 2.5), (1, .5)) + .3 * lp(noise(.07), 3) * np.exp(-60 * T(.07)), .6)
 save('snd_nav', ping(1100, .11, 28, (1, 1.5, 3), (1, .5, .3)) + ping(1650, .11, 30) * .5, .6)
@@ -80,4 +89,6 @@ save('snd_complete', mix(*[at(ping(f, .8, 4, (1, 2, 3), (1, .4, .2)), i * .11, 1
 t = T(1.7)
 fall = sweep(900, 40, 1.5, saw) * np.linspace(1, 0, int(SR * 1.5)) ** 1.3
 save('snd_shutdown', mix(lp(fall, 5) * .7, at(sine(50, T(1.0)) * np.exp(-3 * T(1.0)), .3, 1.7), at(ping(200, .5, 6) * .3, 1.2, 1.7)), .85)
+save('snd_zap1', zap(11, 2600, 3200), .8)
+save('snd_zap2', zap(23, 3400, 4300), .8)
 print('ok', sorted(f for f in os.listdir('assets/sounds')))

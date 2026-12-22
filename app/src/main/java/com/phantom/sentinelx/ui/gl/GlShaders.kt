@@ -20,6 +20,28 @@ uniform float uTime;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
+float n1(float x) {
+    float i = floor(x);
+    float f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(hash(vec2(i, 1.7)), hash(vec2(i + 1.0, 1.7)), f);
+}
+
+// a jagged lightning bolt that flashes now and then
+float arc(vec2 uv, float seed, float t) {
+    float period = 3.6 + seed * 2.4;
+    float tt = (t + seed * 11.0) / period;
+    float k = floor(tt);
+    float ph = fract(tt);
+    float flash = step(ph, 0.10) * (0.55 + 0.45 * sin(ph * 260.0));
+    float x0 = hash(vec2(k, seed)) * 0.8 + 0.1;
+    float y = uv.y;
+    float x = x0 + (n1(y * 8.0 + k * 7.0) - 0.5) * 0.22 + (n1(y * 34.0 + k * 3.0 + t * 30.0) - 0.5) * 0.035;
+    float d = abs(uv.x - x);
+    float len = smoothstep(hash(vec2(k, seed + 2.0)) * 0.5, 0.9, y);
+    return (exp(-d * 150.0) * 0.9 + exp(-d * 16.0) * 0.14) * flash * len;
+}
+
 float hexDist(vec2 p) {
     p = abs(p);
     return max(dot(p, vec2(0.5, 0.866025)), p.x);
@@ -42,13 +64,16 @@ void main() {
     vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
     vec3 red = vec3(1.0, 0.09, 0.22);
+    vec3 blue = vec3(0.10, 0.58, 1.0);
     vec3 deep = vec3(0.55, 0.02, 0.10);
-    vec3 col = vec3(0.012, 0.004, 0.008);
+    vec3 deepBlue = vec3(0.02, 0.18, 0.55);
+    vec3 col = vec3(0.008, 0.005, 0.012);
 
     // atmosphere: red glow from the top, ember glow from the bottom
     float top = exp(-pow(1.0 - uv.y, 2.0) * 7.0);
     float bot = exp(-pow(uv.y, 2.0) * 14.0);
-    col += deep * top * 0.22 + red * bot * 0.07;
+    col += deep * top * 0.20 + deepBlue * bot * 0.34 + blue * bot * 0.05;
+    col += deepBlue * exp(-pow(uv.x, 2.0) * 9.0) * 0.12 + deep * exp(-pow(1.0 - uv.x, 2.0) * 9.0) * 0.12;
 
     // hex grid
     vec2 huv = p * 7.0 + vec2(0.0, uTime * 0.05);
@@ -63,9 +88,12 @@ void main() {
     float beamY = 1.0 - fract(uTime * 0.07);
     float beam = exp(-abs(uv.y - beamY) * 26.0);
 
-    col += red * line * (0.05 + beam * 0.30 + top * 0.05);
-    col += red * (1.0 - smoothstep(0.0, 0.42, edge)) * lit * 0.20;
-    col += deep * beam * 0.09;
+    float bmix = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(p.x * 2.4 + p.y * 1.6 + uTime * 0.25));
+    vec3 lineCol = mix(red, blue, bmix);
+    vec3 litCol = rnd > 0.95 ? blue : red;
+    col += lineCol * line * (0.05 + beam * 0.30 + top * 0.05);
+    col += litCol * (1.0 - smoothstep(0.0, 0.42, edge)) * lit * 0.20;
+    col += mix(deep, deepBlue, bmix) * beam * 0.12;
 
     // fine horizontal scanlines
     col *= 0.93 + 0.07 * sin(frag.y * 3.14159);
@@ -84,15 +112,22 @@ void main() {
             off.x += 0.12 * sin(uTime * (0.5 + h) + h * 30.0);
             float d = length(f - off);
             float tw = 0.5 + 0.5 * sin(uTime * (1.0 + h * 2.0) + h * 50.0);
-            col += red * smoothstep(0.075, 0.0, d) * tw * (0.45 - fi * 0.15);
-            col += red * 0.02 * smoothstep(0.3, 0.0, d) * tw;
+            vec3 ec = h > 0.78 ? blue : red;
+            col += ec * smoothstep(0.075, 0.0, d) * tw * (0.45 - fi * 0.15);
+            col += ec * 0.02 * smoothstep(0.3, 0.0, d) * tw;
         }
     }
+
+    // electric arcs
+    float a1 = arc(uv, 0.31, uTime);
+    float a2 = arc(uv, 0.74, uTime);
+    col += blue * a1 * 0.95 + vec3(0.8, 0.9, 1.0) * a1 * a1 * 0.25;
+    col += red * a2 * 0.85 + vec3(1.0, 0.8, 0.85) * a2 * a2 * 0.22;
 
     // corner HUD brackets
     vec2 cp = abs(uv - 0.5) * 2.0;
     float cb = step(0.965, cp.x) * step(0.88, cp.y) + step(0.965, cp.y) * step(0.88, cp.x);
-    col += red * clamp(cb, 0.0, 1.0) * 0.35;
+    col += mix(red, blue, step(0.5, uv.x)) * clamp(cb, 0.0, 1.0) * 0.35;
 
     // vignette
     float v = smoothstep(1.25, 0.25, length(p * vec2(0.9, 1.15)));
@@ -122,6 +157,13 @@ const float PI = 3.14159265;
 const float TAU = 6.2831853;
 
 float ring(float r, float R, float w) { return smoothstep(w, 0.0, abs(r - R)); }
+float hash1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+float n1(float x) {
+    float i = floor(x);
+    float f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(hash1(i), hash1(i + 1.0), f);
+}
 
 void main() {
     float m = min(uRes.x, uRes.y);
@@ -132,6 +174,8 @@ void main() {
 
     vec3 red = mix(vec3(1.0, 0.09, 0.22), vec3(1.0, 0.25, 0.30), uAlert);
     vec3 hot = vec3(1.0, 0.55, 0.60);
+    vec3 blue = vec3(0.10, 0.58, 1.0);
+    vec3 iceHot = vec3(0.65, 0.88, 1.0);
     vec3 col = vec3(0.0);
 
     // soft disc fill + outer halo
@@ -140,7 +184,7 @@ void main() {
 
     // concentric rings
     float w = px * 1.4;
-    col += red * (ring(r, 0.25, w) + ring(r, 0.50, w) + ring(r, 0.75, w)) * 0.35;
+    col += blue * (ring(r, 0.25, w) + ring(r, 0.50, w) + ring(r, 0.75, w)) * 0.38;
     col += red * ring(r, 0.95, px * 2.2) * 0.95;
     col += hot * ring(r, 0.95, px * 0.9) * 0.4;
 
@@ -163,10 +207,10 @@ void main() {
     {
         float a1 = ang + uTime * 0.35;
         float d1 = step(0.5, fract(a1 * 14.0 / TAU));
-        col += red * ring(r, 0.86, w * 1.2) * d1 * 0.65;
+        col += blue * ring(r, 0.86, w * 1.2) * d1 * 0.75;
         float a2 = ang - uTime * 0.6;
         float d2 = step(0.62, fract(a2 * 9.0 / TAU));
-        col += hot * ring(r, 0.40, w * 1.2) * d2 * 0.55;
+        col += iceHot * ring(r, 0.40, w * 1.2) * d2 * 0.55;
         float a3 = ang + uTime * 0.9;
         float d3 = step(0.35, fract(a3 * 3.0 / TAU));
         col += red * ring(r, 0.64, w * 2.0) * d3 * 0.55;
@@ -177,7 +221,14 @@ void main() {
     float diff = mod(sweepA - ang, TAU);
     float trail = exp(-diff * 2.0) * step(r, 0.95);
     float lead = smoothstep(0.035, 0.0, diff) * step(r, 0.95);
-    col += (red * trail * 0.55 + hot * lead * 0.9) * uActive;
+    col += (blue * trail * 0.60 + red * trail * trail * 0.5 + iceHot * lead * 0.95) * uActive;
+
+    // electric ring crackling around the shield
+    float jag = (n1(ang * 6.0 + uTime * 14.0) - 0.5) * 0.040 + (n1(ang * 23.0 - uTime * 31.0) - 0.5) * 0.014;
+    float fl = 0.55 + 0.45 * n1(uTime * 18.0);
+    col += blue * ring(r + jag, 0.64, px * 1.7) * fl * 0.9;
+    col += iceHot * ring(r + jag * 1.6, 0.64, px * 0.7) * fl * 0.5;
+    col += red * ring(r - jag * 1.3, 0.70, px * 1.2) * (1.0 - fl) * 0.8;
 
     // blips (real events only; none are drawn when there are none)
     for (int i = 0; i < 14; i++) {
@@ -213,6 +264,7 @@ uniform float uScale;
 uniform vec2 uFit;
 uniform float uBreath;
 varying float vA;
+varying float vB;
 void main() {
     vec3 p = aPos.xyz;
     float cy = cos(uYaw);
@@ -224,18 +276,21 @@ void main() {
     float w = 4.0 - p.z;
     vec2 xy = p.xy * (4.0 / w) * uScale * uBreath;
     gl_Position = vec4(xy * uFit, 0.0, 1.0);
-    vA = aPos.w * (0.55 + 0.45 * (p.z + 1.0) * 0.5);
+    vA = abs(aPos.w) * (0.55 + 0.45 * (p.z + 1.0) * 0.5);
+    vB = step(aPos.w, 0.0);
 }
 """
 
     const val MESH_FS = """
 precision mediump float;
 uniform vec3 uColor;
+uniform vec3 uBlue;
 uniform float uGain;
 varying float vA;
+varying float vB;
 void main() {
     float a = clamp(vA * uGain, 0.0, 1.0);
-    gl_FragColor = vec4(uColor * a, a);
+    gl_FragColor = vec4(mix(uColor, uBlue, vB) * a, a);
 }
 """
 
@@ -248,6 +303,7 @@ uniform float uScale;
 uniform vec2 uFit;
 uniform float uBreath;
 varying float vA;
+varying float vB;
 void main() {
     float a = aP.x + uTime * aP.z;
     float r = aP.y;
@@ -261,17 +317,20 @@ void main() {
     float depth = (p.z / r) * 0.5 + 0.5;
     gl_PointSize = 1.5 + 3.5 * depth;
     vA = 0.25 + 0.75 * depth;
+    vB = step(3.14159, aP.w);
 }
 """
 
     const val PART_FS = """
 precision mediump float;
 uniform vec3 uColor;
+uniform vec3 uBlue;
 varying float vA;
+varying float vB;
 void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float a = smoothstep(1.0, 0.0, d) * vA;
-    gl_FragColor = vec4(uColor * a, a);
+    gl_FragColor = vec4(mix(uColor, uBlue, vB) * a, a);
 }
 """
 }

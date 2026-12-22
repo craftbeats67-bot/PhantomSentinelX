@@ -26,6 +26,8 @@ enum class SoundModule(val label: String, val key: String) {
 
 /** Every effect is an original, synthesized WAV (tools/gen_sounds.py). priority: higher is never cut off by lower. */
 enum class Sfx(val res: Int, val module: SoundModule, val ms: Int, val priority: Int) {
+    ZAP1(R.raw.snd_zap1, SoundModule.UI, 340, 1),
+    ZAP2(R.raw.snd_zap2, SoundModule.UI, 340, 1),
     CLICK(R.raw.snd_click, SoundModule.UI, 70, 1),
     NAV(R.raw.snd_nav, SoundModule.UI, 110, 1),
     TOGGLE(R.raw.snd_toggle, SoundModule.UI, 140, 1),
@@ -61,6 +63,8 @@ object SoundEngine {
     var volume by mutableFloatStateOf(0.8f)
         private set
     private val moduleOn = HashMap<SoundModule, Boolean>()
+    var touchFx by mutableStateOf(true)   // electric touch effect on/off
+        private set
     var revision by mutableStateOf(0)   // bumps when per-module switches change (for Compose)
         private set
 
@@ -71,6 +75,7 @@ object SoundEngine {
         sp = prefs
         muted = prefs.getBoolean("muted", false)
         volume = prefs.getFloat("volume", 0.8f).coerceIn(0f, 1f)
+        touchFx = prefs.getBoolean("touch_fx", true)
         for (m in SoundModule.values()) moduleOn[m] = prefs.getBoolean("mod_${m.key}", true)
         try {
             val p = SoundPool.Builder()
@@ -90,6 +95,7 @@ object SoundEngine {
     }
 
     fun applyMuted(v: Boolean) { muted = v; sp?.edit()?.putBoolean("muted", v)?.apply(); if (v) stopNow() }
+    fun applyTouchFx(v: Boolean) { touchFx = v; sp?.edit()?.putBoolean("touch_fx", v)?.apply() }
     fun applyVolume(v: Float) { volume = v.coerceIn(0f, 1f); sp?.edit()?.putFloat("volume", volume)?.apply() }
     fun isModuleOn(m: SoundModule) = moduleOn[m] ?: true
     fun setModule(m: SoundModule, on: Boolean) {
